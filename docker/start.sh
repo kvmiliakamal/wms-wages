@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 set -e
 
+export PORT="${PORT:-8000}"
+
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private database
 
 # If a persistent cloud volume is mounted at /data (Railway Volume or Render Disk),
@@ -32,10 +34,18 @@ case "$APP_KEY" in
     ;;
 esac
 
+# Configure Apache to listen on $PORT
+printf "Listen %s\n" "$PORT" > /etc/apache2/ports.conf
+
 php artisan migrate --force
 php artisan wms:ensure-admin
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-8000}"
+chown -R www-data:www-data storage bootstrap/cache database
+if [ -d "/data" ] && [ -w "/data" ]; then
+  chown -R www-data:www-data /data
+fi
+
+exec apache2-foreground

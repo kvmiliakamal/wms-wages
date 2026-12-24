@@ -1,8 +1,9 @@
-FROM php:8.4-cli
+FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libsqlite3-dev libpq-dev libzip-dev \
     && docker-php-ext-install pdo_mysql pdo_pgsql \
+    && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 RUN { \
@@ -11,6 +12,18 @@ RUN { \
         echo "memory_limit=256M"; \
         echo "max_execution_time=60"; \
     } > /usr/local/etc/php/conf.d/wms.ini
+
+RUN { \
+        echo '<VirtualHost *:${PORT}>'; \
+        echo '    DocumentRoot /var/www/html/public'; \
+        echo '    <Directory /var/www/html/public>'; \
+        echo '        AllowOverride All'; \
+        echo '        Require all granted'; \
+        echo '    </Directory>'; \
+        echo '    ErrorLog ${APACHE_LOG_DIR}/error.log'; \
+        echo '    CustomLog ${APACHE_LOG_DIR}/access.log combined'; \
+        echo '</VirtualHost>'; \
+    } > /etc/apache2/sites-available/000-default.conf
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -25,7 +38,8 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
     && chmod -R 775 storage bootstrap/cache database \
     && chmod +x docker/start.sh \
     && composer dump-autoload --no-dev --optimize --no-scripts \
-    && php artisan package:discover --ansi
+    && php artisan package:discover --ansi \
+    && chown -R www-data:www-data storage bootstrap/cache database
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
