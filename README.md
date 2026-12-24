@@ -182,3 +182,5 @@ The feature tests use SQLite in memory, never the configured live MySQL database
 Use PHP-FPM/Apache or Nginx, with the document root set to the project's `public/` directory (never to the project root); HTTPS, APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true, a strong APP_KEY, dedicated MySQL credentials, filesystem permissions, backups, monitoring and security review. Replace demo users, validate wage policies, and run separate production-like integration tests. Do not expose .env or storage directories. Laravel's built-in development server is for local development only.
 
 Official Laravel installation reference: https://laravel.com/docs/12.x/installation
+#   w m s - w a g e s  
+ 
