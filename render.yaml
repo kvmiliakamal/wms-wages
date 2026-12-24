@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: wms-wages-management
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_NAME
+        value: WMS
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: Asia/Kuala_Lumpur
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SESSION_DRIVER
+        value: file
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: file
+      - key: WMS_ADMIN_NAME
+        value: Administrator
+      - key: WMS_ADMIN_EMAIL
+        sync: false
+      - key: WMS_ADMIN_PASSWORD
+        sync: false

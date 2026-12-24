@@ -1,0 +1,65 @@
+// Test the real worker photo form, replacement/removal and fallback rendering.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../../public/assets/app.js'),'utf8');
+const cut=source.indexOf("$('#menu').onclick=");
+assert.ok(cut>0);
+const nodes=new Map();
+function element(selector){
+ if(!nodes.has(selector))nodes.set(selector,{textContent:'',innerHTML:'',value:'',disabled:false,hidden:false,open:false,classList:{add(){},remove(){},toggle(){}},showModal(){this.open=true},close(){this.open=false}});
+ return nodes.get(selector);
+}
+const existing='/workspace/workers/W001/photo?v=existing.png';
+const seed={today:'2026-12-24',user:{role:'admin'},projects:['Project A'],reports:[],workers:[{id:'W001',name:'Ahmad Ismail',project:'Project A',role:'Worker',rate:10,ot:15,profilePhoto:existing}]};
+const context=vm.createContext({assert,console,window:{SITEWAGE_BOOT:seed},document:{querySelector:element},setTimeout(){},clearTimeout(){}});
+vm.runInContext(source.slice(0,cut)+`
+(async()=>{
+ assert.match(workerCell(db.workers[0]),/worker-avatar/);
+ assert.match(workerCell(db.workers[0]),/existing.png/);
+ assert.doesNotMatch(workerAvatar({name:'Ahmad Ismail'}),/<img/);
+ assert.match(workerAvatar({name:'Ahmad Ismail'}),/>AI</);
+ assert.match(workerPhotoFields(db.workers[0]),/Profile picture/);
+ assert.match(workerPhotoFields(db.workers[0]),/type="file"/);
+ const payloads=[];
+ api=async(path,method,payload)=>{payloads.push({path,method,payload});return {data:db}};
+ render=()=>{};
+ compress=async()=> 'data:image/jpeg;base64,new-photo';
+ const setFields=(id)=>{$('#wid').value=id;$('#wn').value='Ahmad Ismail';$('#wr').value='Worker';$('#wp').value='Project A';$('#wRate').value='10';$('#wOt').value='15'};
+ const submit=()=>$('#workerform').onsubmit({preventDefault(){}});
+ workerForm('W001');setFields('W001');
+ await submit();
+ assert.equal(payloads[0].method,'PUT');assert.ok(!('profilePhoto' in payloads[0].payload));assert.ok(!('removePhoto' in payloads[0].payload));
+ workerForm('W001');setFields('W001');
+ const file=$('#workerPhotoInput');file.files=[{type:'image/png',size:100}];
+ await file.onchange({target:file});assert.match($('#workerPhotoPreview').innerHTML,/new-photo/);
+ await submit();assert.equal(payloads[1].payload.profilePhoto,'data:image/jpeg;base64,new-photo');
+ workerForm('W001');setFields('W001');$('#workerRemovePhoto').onclick();
+ assert.doesNotMatch($('#workerPhotoPreview').innerHTML,/<img/);
+ $('#workerRestorePhoto').onclick();assert.match($('#workerPhotoPreview').innerHTML,/existing.png/);
+ $('#workerRemovePhoto').onclick();await submit();assert.equal(payloads[2].payload.removePhoto,true);
+ workerForm(null);setFields('W002');
+ await submit();assert.equal(payloads[3].method,'POST');assert.ok(!('profilePhoto' in payloads[3].payload));
+ assert.match(workerCell(db.workers[0],true),/data-worker-photo="W001"/);
+ assert.match(workerCell(db.workers[0],true),/Change profile picture for Ahmad Ismail/);
+ assert.doesNotMatch(workerCell(db.workers[0]),/data-worker-photo/);
+ workerPhotoForm('W001');
+ assert.match($('#dialogContent').innerHTML,/Save photo/);
+ assert.doesNotMatch($('#dialogContent').innerHTML,/Regular rate|Worker ID/);
+ assert.equal($('#workerphotoform button[type=submit]').disabled,true);
+ const directFile=$('#workerPhotoInput');directFile.files=[{type:'image/png',size:100}];
+ await directFile.onchange({target:directFile});
+ assert.equal($('#workerphotoform button[type=submit]').disabled,false);
+ await $('#workerphotoform').onsubmit({preventDefault(){}});
+ assert.equal(payloads[4].path,'workers/W001/photo');
+ assert.deepEqual(Object.keys(payloads[4].payload),['profilePhoto']);
+ workerPhotoForm('W001');$('#workerRemovePhoto').onclick();
+ assert.equal($('#workerphotoform button[type=submit]').disabled,false);
+ $('#workerRestorePhoto').onclick();assert.equal($('#workerphotoform button[type=submit]').disabled,true);
+ $('#workerRemovePhoto').onclick();
+ await $('#workerphotoform').onsubmit({preventDefault(){}});
+ assert.equal(payloads[5].path,'workers/W001/photo');
+ assert.deepEqual(Object.keys(payloads[5].payload),['removePhoto']);
+ console.log('PASS: worker avatar/fallback, optional picture, replace, remove, restore, create/edit payloads, clickable directory avatar, photo-only updates');
+})()`,context).catch(error=>{console.error(error);process.exitCode=1});
