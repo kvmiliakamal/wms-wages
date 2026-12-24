@@ -1,7 +1,7 @@
 FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip libsqlite3-dev libpq-dev libzip-dev \
+        git unzip libsqlite3-dev libpq-dev \
     && docker-php-ext-install pdo_mysql pdo_pgsql \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
@@ -14,7 +14,8 @@ RUN { \
     } > /usr/local/etc/php/conf.d/wms.ini
 
 RUN { \
-        echo '<VirtualHost *:${PORT}>'; \
+        echo 'ServerName localhost'; \
+        echo '<VirtualHost *:*>'; \
         echo '    DocumentRoot /var/www/html/public'; \
         echo '    <Directory /var/www/html/public>'; \
         echo '        AllowOverride All'; \
