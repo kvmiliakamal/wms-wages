@@ -1,8 +1,8 @@
-FROM php:8.3-cli
+FROM php:8.4-cli
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip libsqlite3-dev libpq-dev libzip-dev \
-    && docker-php-ext-install pdo pdo_sqlite pdo_mysql pdo_pgsql \
+    && docker-php-ext-install pdo_mysql pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 
 RUN { \
@@ -17,13 +17,15 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
 
 COPY . .
 
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private database \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private database bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache database \
-    && chmod +x docker/start.sh
+    && chmod +x docker/start.sh \
+    && composer dump-autoload --no-dev --optimize --no-scripts \
+    && php artisan package:discover --ansi
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
