@@ -27,25 +27,29 @@ Artisan::command('sitewage:create-user {email} {--role=admin}', function () {
 })->purpose('Create a SiteWage administrator or supervisor account.');
 
 Artisan::command('wms:ensure-admin', function () {
-    $accounts = [
-        [
-            'role' => 'admin',
-            'email' => strtolower(trim((string) env('WMS_ADMIN_EMAIL', ''))),
-            'password' => (string) env('WMS_ADMIN_PASSWORD', ''),
-            'name' => trim((string) env('WMS_ADMIN_NAME', 'Administrator')) ?: 'Administrator',
-        ],
-        [
-            'role' => 'supervisor',
-            'email' => strtolower(trim((string) env('WMS_SUPERVISOR_EMAIL', ''))),
-            'password' => (string) env('WMS_SUPERVISOR_PASSWORD', ''),
-            'name' => trim((string) env('WMS_SUPERVISOR_NAME', 'Supervisor')) ?: 'Supervisor',
-        ],
-    ];
+    $accounts = [];
+    foreach (['admin' => 'Administrator', 'supervisor' => 'Supervisor'] as $role => $defaultName) {
+        $prefix = 'WMS_' . strtoupper($role);
+        $prefixes = [$prefix];
+        for ($i = 2; $i <= 20; $i++) {
+            $prefixes[] = "{$prefix}_{$i}";
+        }
+        foreach ($prefixes as $key) {
+            $email = strtolower(trim((string) env("{$key}_EMAIL", '')));
+            $password = (string) env("{$key}_PASSWORD", '');
+            if ($email === '' || $password === '') continue;
+            $accounts[] = [
+                'role' => $role,
+                'email' => $email,
+                'password' => $password,
+                'name' => trim((string) env("{$key}_NAME", $defaultName)) ?: $defaultName,
+            ];
+        }
+    }
 
     foreach ($accounts as $acc) {
-        if ($acc['email'] === '' || $acc['password'] === '') continue;
         if (!filter_var($acc['email'], FILTER_VALIDATE_EMAIL) || strlen($acc['password']) < 12) {
-            $this->warn("Skipping {$acc['role']} bootstrap: valid email and 12+ character password required.");
+            $this->warn("Skipping {$acc['role']} bootstrap ({$acc['email']}): valid email and 12+ character password required.");
             continue;
         }
         if (User::where('email', $acc['email'])->exists()) continue;
