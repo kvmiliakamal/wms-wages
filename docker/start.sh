@@ -37,6 +37,7 @@ printf "Listen %s\n" "$PORT" > /etc/apache2/ports.conf
 
 php artisan migrate --force
 php artisan wms:ensure-admin
+php artisan wms:seed-initial
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

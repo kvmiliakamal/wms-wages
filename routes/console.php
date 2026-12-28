@@ -61,3 +61,8 @@ Artisan::command('wms:ensure-admin', function () {
 
     return 0;
 })->purpose('Create initial WMS admin/supervisor accounts from environment variables if not present.');
+
+Artisan::command('wms:seed-initial', function () {
+    $this->call('db:seed', ['--class' => \Database\Seeders\WmsInitialDataSeeder::class, '--force' => true]);
+    return 0;
+})->purpose('Load baseline WMS projects, workers, and initial report when the database is empty.');
