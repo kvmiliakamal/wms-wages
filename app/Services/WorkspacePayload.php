@@ -25,7 +25,8 @@ final class WorkspacePayload
 
     public static function for(Request $request): array
     {
-        $isApi = $request->is('api/*');
+        $isApi = $request->is('api/v1/*');
+        $baseUrl = $isApi ? '' : rtrim($request->getBaseUrl(), '/');
         $workerPhotoRoute = $isApi ? 'api.workers.photo' : 'workers.photo';
         $workPhotoRoute = $isApi ? 'api.photos.show' : 'photos.show';
 
@@ -42,7 +43,7 @@ final class WorkspacePayload
                 'rate' => $w->rate_cents / 100,
                 'ot' => $w->ot_rate_cents / 100,
                 'profilePhoto' => !empty($w->profile_photo_path)
-                    ? route($workerPhotoRoute, ['worker' => $w->id, 'v' => basename($w->profile_photo_path)], false)
+                    ? $baseUrl . route($workerPhotoRoute, ['worker' => $w->id, 'v' => basename($w->profile_photo_path)], false)
                     : null,
             ])
             ->values();
@@ -56,7 +57,7 @@ final class WorkspacePayload
         $formatPhoto = fn ($p) => [
             'id' => $p->id,
             'name' => $p->name,
-            'data' => route($workPhotoRoute, ['photo' => $p->id], false),
+            'data' => $baseUrl . route($workPhotoRoute, ['photo' => $p->id], false),
         ];
 
         $reports = $reportRows->map(function ($report) use ($tasksByReport, $photosByReport, $formatPhoto) {
@@ -97,6 +98,7 @@ final class WorkspacePayload
             'projects' => DB::table('projects')->orderBy('id')->pluck('name'),
             'user' => ['name' => $request->user()->name, 'role' => $request->user()->role],
             'today' => now()->toDateString(),
+            'baseUrl' => $baseUrl,
         ];
     }
 }

@@ -46,6 +46,7 @@ const CHART_COLORS = ['#4b644a', '#7da35d', '#b8863b', '#516b78', '#8c6d46', '#6
 const ADD_PROJECT_OPTION = '__add_project__';
 
 let db = window.SITEWAGE_BOOT;
+const baseUrl = window.SITEWAGE_BOOT.baseUrl || '';
 const isAdmin = db.user.role === 'admin';
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
@@ -62,7 +63,7 @@ let toastTimer;
 let directoryProject = '';
 
 async function api(path, method = 'GET', payload) {
-  const res = await fetch('/workspace/' + path, {
+  const res = await fetch(baseUrl + '/workspace/' + path, {
     method,
     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
     credentials: 'same-origin',
@@ -70,7 +71,7 @@ async function api(path, method = 'GET', payload) {
   });
 
   if (res.status === 401 || res.status === 419) {
-    location.href = '/login';
+    location.href = baseUrl + '/login';
     throw Error('Please sign in again.');
   }
 

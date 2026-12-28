@@ -67,7 +67,7 @@
   <div id="toast" role="status"></div>
 
   <script>window.SITEWAGE_BOOT = {{ Illuminate\Support\Js::from($boot) }};</script>
-  <script src="{{ asset('assets/js/core.js') }}?v=22-work-breakdown"></script>
+  <script src="{{ asset('assets/js/core.js') }}?v=24-mysql-sync"></script>
   <script src="{{ asset('assets/js/screens.js') }}?v=23-work-details"></script>
   <script src="{{ asset('assets/js/form.js') }}?v=21-modular"></script>
   <script src="{{ asset('assets/js/workers.js') }}?v=21-modular"></script>
