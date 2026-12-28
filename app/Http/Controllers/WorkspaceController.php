@@ -53,10 +53,10 @@ class WorkspaceController
                 w.name,
                 COUNT(DISTINCT r.work_date) AS days,
                 COUNT(t.id) AS tasks,
-                SUM(CASE WHEN t.is_ot = 0 THEN t.minutes ELSE 0 END) AS normal_minutes,
-                SUM(CASE WHEN t.is_ot = 1 THEN t.minutes ELSE 0 END) AS overtime_minutes,
-                SUM(CASE WHEN t.is_ot = 0 THEN t.wage_cents ELSE 0 END) AS basic_cents,
-                SUM(CASE WHEN t.is_ot = 1 THEN t.wage_cents ELSE 0 END) AS overtime_cents
+                SUM(CASE WHEN NOT t.is_ot THEN t.minutes ELSE 0 END) AS normal_minutes,
+                SUM(CASE WHEN t.is_ot THEN t.minutes ELSE 0 END) AS overtime_minutes,
+                SUM(CASE WHEN NOT t.is_ot THEN t.wage_cents ELSE 0 END) AS basic_cents,
+                SUM(CASE WHEN t.is_ot THEN t.wage_cents ELSE 0 END) AS overtime_cents
             ')
             ->groupBy('r.worker_id', 'w.name')
             ->orderBy('w.name')

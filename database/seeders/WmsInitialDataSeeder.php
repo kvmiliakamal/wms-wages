@@ -77,7 +77,7 @@ class WmsInitialDataSeeder extends Seeder
                     'subcategory' => '',
                     'description' => 'Collected rubbish',
                     'remarks' => 'completed',
-                    'is_ot' => 0,
+                    'is_ot' => false,
                     'minutes' => 120,
                     'wage_cents' => 2250,
                 ]);
