@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Handles API health check and Bearer token sign-in / sign-out.
+ */
 class AuthApiController
 {
     public function health(): JsonResponse
@@ -58,9 +61,7 @@ class AuthApiController
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json([
-            'user' => $this->formatUser($request->user()),
-        ]);
+        return response()->json(['user' => $this->formatUser($request->user())]);
     }
 
     public function logout(Request $request): JsonResponse

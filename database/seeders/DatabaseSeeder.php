@@ -41,10 +41,10 @@ class DatabaseSeeder extends Seeder {
                     if(DB::table('work_reports')->where('id',$reportId)->orWhere(fn($q)=>$q->where('worker_id',$id)->where('work_date',$date))->exists()) continue;
                     $tasks=[];
                     foreach(WageCalculator::SLOTS as $k=>[$start,$end]) {
-                        $category=$categories[($i+$j+$k)%count($categories)];$types=WageCalculator::CATEGORIES[$category];$type=$types?$types[($j+$k)%count($types)]:'';
-                        $tasks[]=['start'=>$start,'end'=>$end,'category'=>$category,'type'=>$type,'detail'=>($type?:$category).' completed as assigned.','remarks'=>'Completed','ot'=>false];
+                        $category=$categories[($i+$j+$k)%count($categories)];
+                        $tasks[]=['start'=>$start,'end'=>$end,'category'=>$category,'type'=>'','detail'=>$category.' works completed as assigned.','remarks'=>'Completed','ot'=>false];
                     }
-                    if(($i+$j)%3===0)$tasks[]=['start'=>'17:00','end'=>$j%2?'18:30':'19:00','category'=>'Site Office','type'=>'','detail'=>'Additional site assistance','remarks'=>'Completed','ot'=>true];
+                    if(($i+$j)%3===0)$tasks[]=['start'=>'17:00','end'=>$j%2?'18:30':'19:00','category'=>'Site Office','type'=>'','detail'=>'Site Office overtime assistance completed.','remarks'=>'Completed','ot'=>true];
                     DB::table('work_reports')->insert(['id'=>$reportId,'worker_id'=>$id,'work_date'=>$date,'project_id'=>$project,'user_id'=>$sv->id,'pic'=>'Demo Supervisor','rate_cents'=>$rate,'ot_rate_cents'=>$ot,'created_at'=>now(),'updated_at'=>now()]);
                     DB::table('work_tasks')->insert(array_map(fn($t)=>$t+['report_id'=>$reportId],WageCalculator::normalize($tasks,$rate,$ot)));
                 }

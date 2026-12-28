@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Middleware\AuthenticateApiToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

@@ -5,8 +5,7 @@ export PORT="${PORT:-8000}"
 
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private database
 
-# If a persistent cloud volume is mounted at /data (Railway Volume or Render Disk),
-# automatically store both SQLite and uploaded private photos there so data survives redeploys.
+# If a persistent cloud volume is mounted at /data, store SQLite + private photos there.
 if [ -d "/data" ] && [ -w "/data" ]; then
   mkdir -p /data/private
   export WMS_PRIVATE_STORAGE="${WMS_PRIVATE_STORAGE:-/data/private}"
@@ -34,7 +33,6 @@ case "$APP_KEY" in
     ;;
 esac
 
-# Configure Apache to listen on $PORT
 printf "Listen %s\n" "$PORT" > /etc/apache2/ports.conf
 
 php artisan migrate --force

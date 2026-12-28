@@ -1,11 +1,8 @@
 // Exercise the actual production frontend functions with a small DOM adapter.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname,'../../public/assets/app.js'),'utf8');
-const boot = source.indexOf("$('#menu').onclick=");
-assert.ok(boot > 0);
+const loadAppSource = require('./load-app.cjs');
+const appSource = loadAppSource();
 const elements = new Map();
 function element(selector) {
  if(!elements.has(selector)) {
@@ -21,7 +18,7 @@ const context = vm.createContext({
   workers:[{id:'W001',name:'Worker',rate:10,ot:15,project:'Project'}]}},
  document:{querySelector:element}
 });
-vm.runInContext(source.slice(0,boot)+`
+vm.runInContext(appSource+`
 const photo={name:'evidence.jpg',data:'data:image/jpeg;base64,test'};
 const selectSlots=(...slots)=>{for(let i=0;i<5;i++)$('#use'+i).checked=slots.includes(i);updateSummary()};
 const save=$('#workform button[type="submit"]');

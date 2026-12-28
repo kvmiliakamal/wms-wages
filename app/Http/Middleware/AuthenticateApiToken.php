@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Authenticates Bearer API tokens stored as SHA-256 hashes in api_tokens.
+ */
 class AuthenticateApiToken
 {
     public function handle(Request $request, Closure $next): Response
@@ -19,8 +22,7 @@ class AuthenticateApiToken
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        $hash = hash('sha256', $plain);
-        $record = DB::table('api_tokens')->where('token', $hash)->first();
+        $record = DB::table('api_tokens')->where('token', hash('sha256', $plain))->first();
         if (!$record) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }

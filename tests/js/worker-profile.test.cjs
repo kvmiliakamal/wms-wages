@@ -1,11 +1,8 @@
 // Test the real worker photo form, replacement/removal and fallback rendering.
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
 const vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../../public/assets/app.js'),'utf8');
-const cut=source.indexOf("$('#menu').onclick=");
-assert.ok(cut>0);
+const loadAppSource=require('./load-app.cjs');
+const appSource=loadAppSource();
 const nodes=new Map();
 function element(selector){
  if(!nodes.has(selector))nodes.set(selector,{textContent:'',innerHTML:'',value:'',disabled:false,hidden:false,open:false,classList:{add(){},remove(){},toggle(){}},showModal(){this.open=true},close(){this.open=false}});
@@ -14,7 +11,7 @@ function element(selector){
 const existing='/workspace/workers/W001/photo?v=existing.png';
 const seed={today:'2026-12-24',user:{role:'admin'},projects:['Project A'],reports:[],workers:[{id:'W001',name:'Ahmad Ismail',project:'Project A',role:'Worker',rate:10,ot:15,profilePhoto:existing}]};
 const context=vm.createContext({assert,console,window:{SITEWAGE_BOOT:seed},document:{querySelector:element},setTimeout(){},clearTimeout(){}});
-vm.runInContext(source.slice(0,cut)+`
+vm.runInContext(appSource+`
 (async()=>{
  assert.match(workerCell(db.workers[0]),/worker-avatar/);
  assert.match(workerCell(db.workers[0]),/existing.png/);

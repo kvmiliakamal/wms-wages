@@ -8,3 +8,4 @@ storage/framework/views/*
 storage/framework/cache/*
 database/*.sqlite
 tests
+wms.sql

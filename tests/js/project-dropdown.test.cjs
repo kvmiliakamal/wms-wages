@@ -1,12 +1,8 @@
 // Test combining the Projects / Add project section into the Workers & Rates Project dropdown.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-
-const source = fs.readFileSync(path.join(__dirname, '../../public/assets/app.js'), 'utf8');
-const cut = source.indexOf("$('#menu').onclick=");
-assert.ok(cut > 0);
+const loadAppSource = require('./load-app.cjs');
+const appSource = loadAppSource();
 
 const nodes = new Map();
 function element(selector) {
@@ -49,7 +45,7 @@ const context = vm.createContext({
  clearTimeout() {},
 });
 
-vm.runInContext(source.slice(0, cut) + `
+vm.runInContext(appSource + `
 (async () => {
  const calls = [];
  api = async (path, method, payload) => {

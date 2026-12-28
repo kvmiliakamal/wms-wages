@@ -5,14 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · WMS</title>
   <link rel="icon" type="image/png" href="{{ asset('assets/wms-mark.png') }}">
-  <link rel="apple-touch-icon" href="{{ asset('assets/wms-mark.png') }}">
-  <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-  <meta name="theme-color" content="#233226">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
-  <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=19-mobile-fix">
+  <link rel="stylesheet" href="{{ asset('assets/style.css') }}?v=20-clean">
 </head>
 <body class="auth-body">
   <main class="auth-shell">
@@ -42,10 +38,10 @@
         <form method="POST" action="{{ url('/login') }}" class="auth-form" id="loginForm">
           @csrf
           @if(session('status'))
-            <div role="status" class="info account-success auth-alert">{{ session('status') }}</div>
+            <div role="status" class="info auth-success auth-alert">{{ session('status') }}</div>
           @endif
           @if($errors->any())
-            <div role="alert" class="info account-error auth-alert">{{ $errors->first() }}</div>
+            <div role="alert" class="info auth-error auth-alert">{{ $errors->first() }}</div>
           @endif
 
           <div class="field">
